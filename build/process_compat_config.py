@@ -46,6 +46,14 @@ def change_element_tostring(element):
         s += " defined in class %s" % (metadata.attrib['definedIn'])
     return s
 
+
+def elements_equal(e1, e2):
+    # Ignore .text and .tail - we're only interested in the elements here.
+    if e1.tag != e2.tag: return False
+    if e1.attrib != e2.attrib: return False
+    if len(e1) != len(e2): return False
+    return all(elements_equal(c1, c2) for c1, c2 in zip(e1, e2))
+
 class ChangeDefinition(collections.namedtuple('ChangeDefinition', ['source', 'element'])):
     def __str__(self):
         return "  From: %s:\n    %s" % (self.source, change_element_tostring(self.element))
@@ -70,16 +78,26 @@ class ConfigMerger(object):
                 this_change = ChangeDefinition(source, child)
                 if id in self.changes_by_id.keys():
                     duplicate = self.changes_by_id[id]
-                    self.write_errors_to.write(
-                        "ERROR: Duplicate definitions for compat change with ID %s:\n%s\n%s\n" % (
-                        id, duplicate, this_change))
-                    self.errors += 1
+                    if elements_equal(duplicate.element, child):
+                        self.write_errors_to.write(
+                            "WARNING: Identical definitions for compat change with ID %s:\n%s\n%s\n" % (
+                            id, duplicate, this_change))
+                    else:
+                        self.write_errors_to.write(
+                            "ERROR: Duplicate definitions for compat change with ID %s:\n%s\n%s\n" % (
+                            id, duplicate, this_change))
+                        self.errors += 1
                 if name in self.changes_by_name.keys():
                     duplicate = self.changes_by_name[name]
-                    self.write_errors_to.write(
-                        "ERROR: Duplicate definitions for compat change with name %s:\n%s\n%s\n" % (
-                        name, duplicate, this_change))
-                    self.errors += 1
+                    if elements_equal(duplicate.element, child):
+                        self.write_errors_to.write(
+                            "WARNING: Identical definitions for compat change with name %s:\n%s\n%s\n" % (
+                            name, duplicate, this_change))
+                    else:
+                        self.write_errors_to.write(
+                            "ERROR: Duplicate definitions for compat change with name %s:\n%s\n%s\n" % (
+                            name, duplicate, this_change))
+                        self.errors += 1
 
                 self.changes_by_id[id] = this_change
                 self.changes_by_name[name] = this_change
