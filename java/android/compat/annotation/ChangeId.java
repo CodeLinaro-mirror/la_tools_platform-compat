@@ -20,6 +20,8 @@ import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.RetentionPolicy.SOURCE;
 
+import android.annotation.Hide;
+
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
@@ -37,9 +39,8 @@ import java.lang.annotation.Target;
  *
  * <p>The value of the constant is the ID of an issue in <a href="https://issuetracker.google.com/">
  * buganizer</a>.
- *
- * @hide
  */
+@Hide
 @Retention(SOURCE)
 @Target({FIELD, PARAMETER})
 public @interface ChangeId {
