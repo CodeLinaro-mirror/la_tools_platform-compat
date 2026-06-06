@@ -30,6 +30,9 @@ java_library {
         "NoLogging.java",
         "Overridable.java",
     ],
+    libs: [
+        "hide-annotation-lib",
+    ],
     apex_available: [
         "com.android.nfcservices",
         "//apex_available:platform",
@@ -52,7 +55,7 @@ filegroup {
         "UnsupportedAppUsage.java",
     ],
     visibility: [
-        "//libcore:__pkg__",
+        "//libcore:__subpackages__",
         "//external/icu/android_icu4j:__pkg__",
     ],
 }
@@ -62,6 +65,10 @@ java_library {
     host_supported: true,
     srcs: [
         "UnsupportedAppUsage.java",
+    ],
+    libs: [
+        // Needed for android.annotation.Hide
+        "hide-annotation-lib",
     ],
     sdk_version: "core_current",
     exported_plugins: ["unsupportedappusage-annotation-processor"],
@@ -75,6 +82,10 @@ java_library {
     host_supported: true,
     srcs: [
         "UnsupportedAppUsage.java",
+    ],
+    libs: [
+        // Needed for android.annotation.Hide
+        "hide-annotation-lib-sdk-none",
     ],
     sdk_version: "none",
     system_modules: "core-all-system-modules",

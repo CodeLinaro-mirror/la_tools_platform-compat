@@ -116,6 +116,33 @@ class ProcessCompatConfigTest(unittest.TestCase):
         with self.assertRaisesRegex(Exception, ' 1 .*error'):
             self.merger.write(self.xml)
 
+    def test_merge_two_files_full_duplicate(self):
+        self.merger.merge(io.BytesIO(b'<config><compat-change id="1234" name="TEST_CHANGE" /></config>'), here())
+        self.merger.merge(io.BytesIO(b'<config><compat-change id="1234" name="TEST_CHANGE" /></config>'), here())
+        self.assertIn(r'WARNING: Identical definitions for compat change with ID 1234', self.stderr.getvalue())
+        self.assertIn(r'WARNING: Identical definitions for compat change with name TEST_CHANGE', self.stderr.getvalue())
+        self.merger.write(self.xml)
+
+    def test_merge_two_files_full_duplicate_with_metadata(self):
+        self.merger.merge(io.BytesIO(
+            b'<config><compat-change id="1234" name="TEST_CHANGE"><meta-data definedIn="some.Class" />'
+            b'</compat-change></config>'), here())
+        self.merger.merge(io.BytesIO(
+            b'<config><compat-change id="1234" name="TEST_CHANGE"><meta-data definedIn="some.Class" />'
+            b'</compat-change></config>'), here())
+        self.assertIn(r'WARNING: Identical definitions for compat change with ID 1234', self.stderr.getvalue())
+        self.merger.write(self.xml)
+
+    def test_merge_two_files_duplicate_with_whitespace(self):
+        self.merger.merge(io.BytesIO(
+            b'<config><compat-change id="1234" name="TEST_CHANGE">\n'
+            b'  <meta-data definedIn="some.Class" />\n'
+            b'</compat-change></config>'), here())
+        self.merger.merge(io.BytesIO(
+            b'<config><compat-change id="1234" name="TEST_CHANGE"><meta-data definedIn="some.Class"/></compat-change></config>'), here())
+        self.assertIn(r'WARNING: Identical definitions for compat change with ID 1234', self.stderr.getvalue())
+        self.merger.write(self.xml)
+
     def test_merge_two_files_duplicate_id_allow_duplicates(self):
         self.merger = process_compat_config.ConfigMerger(detect_conflicts = False)
         self.merger.merge(io.BytesIO(b'<config><compat-change id="1234" name="TEST_CHANGE" /></config>'), here())

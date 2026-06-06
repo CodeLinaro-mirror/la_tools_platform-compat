@@ -19,6 +19,8 @@ package android.compat.annotation;
 import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.RetentionPolicy.SOURCE;
 
+import android.annotation.Hide;
+
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
@@ -27,9 +29,8 @@ import java.lang.annotation.Target;
  *
  * <p>This annotation should only be applied to change ID constants that are also annotated with
  * {@link ChangeId}. In any other context, this annotation will have no effect.
- *
- * @hide
  */
+@Hide
 @Retention(SOURCE)
 @Target({FIELD})
 public @interface Overridable {
